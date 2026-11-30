@@ -39,6 +39,19 @@ public class Cliente {
     }
 
     public void setCuentaPuntos(CuentaPuntos cuentaPuntos) { this.cuentaPuntos = cuentaPuntos; }
+    public Long getId() { return id; }
+    public String getCedula() { return cedula; }
     public String getNombres() { return nombres; }
     public String getApellidos() { return apellidos; }
+    public String getEmail() { return email; }
+    public CuentaPuntos getCuentaPuntos() { return cuentaPuntos; }
+    public void setNombres(String nombres) { this.nombres = nombres; }
+    public void setApellidos(String apellidos) { this.apellidos = apellidos; }
+    public void setEmail(String email) { this.email = email; }
+
+    @Override
+    public String toString() {
+        return String.format("#%-3d %-10s %-12s %-10s %-24s %s", id, cedula, apellidos, nombres, email,
+                cuentaPuntos == null ? "sin Plan de Puntos" : cuentaPuntos.getPuntos() + " puntos");
+    }
 }

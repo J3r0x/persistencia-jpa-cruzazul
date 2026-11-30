@@ -31,6 +31,15 @@ public class Sucursal {
         this.ciudad = ciudad;
     }
 
+    public Long getId() { return id; }
+    public String getCodigo() { return codigo; }
     public String getNombre() { return nombre; }
     public String getCiudad() { return ciudad; }
+    public void setNombre(String nombre) { this.nombre = nombre; }
+    public void setCiudad(String ciudad) { this.ciudad = ciudad; }
+
+    @Override
+    public String toString() {
+        return String.format("#%-3d %-7s %-26s %s", id, codigo, nombre, ciudad);
+    }
 }

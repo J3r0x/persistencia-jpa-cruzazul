@@ -39,6 +39,18 @@ public class Producto {
     }
 
     public void agregarPromocion(Promocion p) { promociones.add(p); }
+    public Long getId() { return id; }
+    public String getCodigoBarras() { return codigoBarras; }
     public String getNombre() { return nombre; }
     public BigDecimal getPrecio() { return precio; }
+    public boolean isRequiereReceta() { return requiereReceta; }
+    public void setNombre(String nombre) { this.nombre = nombre; }
+    public void setPrecio(BigDecimal precio) { this.precio = precio; }
+    public void setRequiereReceta(boolean requiereReceta) { this.requiereReceta = requiereReceta; }
+
+    @Override
+    public String toString() {
+        return String.format("#%-3d %-13s %-34s $%7s  %s", id, codigoBarras, nombre, precio,
+                requiereReceta ? "con receta" : "venta libre");
+    }
 }

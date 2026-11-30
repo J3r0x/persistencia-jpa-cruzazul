@@ -17,6 +17,17 @@ pública de la empresa (https://www.farmaciascruzazul.ec). Los datos que carga e
 | N:M | Producto, Promocion | `@ManyToMany` con `@JoinTable(producto_promocion)` |
 | N:M con datos | Venta, Producto | resuelta con la entidad `DetalleVenta` (cantidad, precio) |
 
+## CRUD
+
+`dao/RepositorioJpa<T>` implementa las cuatro operaciones para cualquier entidad con el `EntityManager`:
+`crear` (`persist`), `buscar` (`find`) y `listar` (JPQL), `actualizar` (`merge`) y `eliminar` (`remove`),
+cada escritura dentro de su propia transacción.
+
+- `Main` recorre el CRUD completo sobre un producto y muestra que un producto con ventas no se puede
+  eliminar por la clave foránea de `DetalleVenta`.
+- `CrudConsola` es un menú interactivo para listar, buscar, crear, actualizar y eliminar productos,
+  clientes y sucursales, y para ejecutar las tres consultas JPQL. En Windows se abre con `ejecutar_crud.bat`.
+
 ## Consultas JPQL (en `Main.java`)
 
 1. Productos más vendidos en una ciudad entre dos fechas (`SUM`, `GROUP BY`, orden por unidades, páginas de 5).

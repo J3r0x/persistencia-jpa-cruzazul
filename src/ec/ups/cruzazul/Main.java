@@ -1,9 +1,11 @@
 package ec.ups.cruzazul;
 
+import ec.ups.cruzazul.dao.RepositorioJpa;
 import ec.ups.cruzazul.modelo.*;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.Persistence;
+import jakarta.persistence.PersistenceException;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -23,11 +25,13 @@ public class Main {
 
     public static void main(String[] args) {
         EntityManagerFactory emf = Persistence.createEntityManagerFactory("cruzazulPU",
-                Map.of("eclipselink.logging.level.sql", System.getProperty("sql.log", "OFF")));
+                Map.of("eclipselink.logging.level.sql", System.getProperty("sql.log", "OFF"),
+                        "eclipselink.logging.level", "SEVERE"));   // los errores esperados se explican en consola
         EntityManager em = emf.createEntityManager();
         cargarDatos(em);
         em.clear(); // las consultas leen desde la base, no desde la caché de la sesión
 
+        demostracionCrud(em);
         consulta1ProductosMasVendidos(em);
         consulta2ClientesConPuntos(em);
         consulta3ProductosEnPromocion(em);
@@ -97,7 +101,38 @@ public class Main {
         }
     }
 
-    private static void cargarDatos(EntityManager em) {
+    /**
+     * Recorre las cuatro operaciones del CRUD sobre Producto con RepositorioJpa.
+     * Para hacerlo de forma interactiva está CrudConsola.
+     */
+    static void demostracionCrud(EntityManager em) {
+        RepositorioJpa<Producto> repo = new RepositorioJpa<>(em, Producto.class);
+        System.out.println("\n=== CRUD de productos ===");
+        System.out.println("Productos registrados: " + repo.listar().size());
+
+        Producto nuevo = repo.crear(new Producto("7861001000134", "Loratadina 10 mg x 10", new BigDecimal("4.25"), false));
+        System.out.println("CREATE  -> " + nuevo);
+
+        em.clear();   // se fuerza a que la lectura vaya a la base y no a la caché de la sesión
+        Producto leido = repo.buscar(nuevo.getId()).orElseThrow();
+        System.out.println("READ    -> " + leido);
+
+        leido.setPrecio(new BigDecimal("3.99"));
+        System.out.println("UPDATE  -> " + repo.actualizar(leido));
+
+        repo.eliminar(nuevo.getId());
+        System.out.println("DELETE  -> id " + nuevo.getId() + " eliminado; buscarlo de nuevo devuelve: "
+                + repo.buscar(nuevo.getId()).map(Object::toString).orElse("nada"));
+
+        try {
+            repo.eliminar(1L);
+        } catch (PersistenceException e) {
+            System.out.println("DELETE  -> el producto #1 no se puede eliminar porque tiene ventas (clave foránea en detalle_venta)");
+        }
+        System.out.println("Productos registrados: " + repo.listar().size());
+    }
+
+    static void cargarDatos(EntityManager em) {
         em.getTransaction().begin();
 
         // Locales: nombres de ejemplo por sector; no son datos internos de la empresa.
